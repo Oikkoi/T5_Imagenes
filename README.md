@@ -1,7 +1,7 @@
 ## Dependencias
 
-Este proyecto requiere las siguientes librerías:
-
-* `numpy`
-* `scipy`
-* `matplotlib`
+Para instalar las dependencias del código, ejecutar
+```bash
+pip install -r requirements.txt
+```
+en la terminal
