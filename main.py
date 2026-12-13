@@ -78,10 +78,6 @@ if __name__ == "__main__":
     os.makedirs(carpeta_salida, exist_ok=True)
     archivo = os.path.join(carpeta_salida, "puntos.txt")
 
-    carpeta_salida = os.path.join(os.path.dirname(__file__), "Vertices")
-    os.makedirs(carpeta_salida, exist_ok=True)
-    archivo = os.path.join(carpeta_salida, "puntos.txt")
-
     with open(archivo, "w", encoding="utf-8") as file:
         for idx, (x0, y0, z0) in enumerate(vertices, start=1):
             linea = f"Vértice {idx}: ({x0}, {y0}, {z0})"

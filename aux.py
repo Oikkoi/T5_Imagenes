@@ -41,5 +41,4 @@ def visualizacion(
 
 
 if __name__ == "__main__":
-    vol = cargar_mat()
-    print(vol.shape)
+    visualizacion(cargar_mat(), 80, 80)
