@@ -1,8 +1,9 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from aux import cargar_mat
-from scipy.ndimage import gaussian_filter, maximum_filter
+from aux import cargar_mat, visualizacion
+from scipy.ndimage import gaussian_filter, maximum_filter, binary_erosion
 from scipy.signal import fftconvolve
+import os
 
 
 def crear_kernel(N: int, sigma1: float, sigma2: float) -> np.array:
@@ -26,8 +27,9 @@ def crear_kernel(N: int, sigma1: float, sigma2: float) -> np.array:
 
 
 def unsharp_masking(vol: np.array, sigma: float, percentil: int):
+    mascara_interior = binary_erosion(vol != 0, iterations=10)
     gauss = gaussian_filter(vol, sigma=sigma)
-    alta_frecuencia = np.abs(vol - gauss)
+    alta_frecuencia = np.abs(vol - gauss) * mascara_interior
     umbral = np.percentile(alta_frecuencia, percentil)
     alta_frecuencia[alta_frecuencia < umbral] = 0.0
     return alta_frecuencia
@@ -57,7 +59,7 @@ def detectar_vertices(acum: np.array, radio_exclusion: int) -> list[tuple[int, i
 if __name__ == "__main__":
     # variables
     sigma_procesado = 1
-    percentil_procesado = 0.85
+    percentil_procesado = 85
 
     N_kernel = 51
     sigma_gauss1 = 1
@@ -71,5 +73,22 @@ if __name__ == "__main__":
     kernel = crear_kernel(N=N_kernel, sigma1=sigma_gauss1, sigma2=sigma_gauss2)
     acum = acumulador(vol_procesado, kernel)
     vertices = detectar_vertices(acum, radio_ex)
-    for idx, (x0, y0, z0) in enumerate(vertices, start=1):  # las coordenadas están en 0-index
-        print(f"Vértice {idx}: ({x0}, {y0}, {z0})")
+
+    carpeta_salida = os.path.join(os.path.dirname(__file__), "Vertices")
+    os.makedirs(carpeta_salida, exist_ok=True)
+    archivo = os.path.join(carpeta_salida, "puntos.txt")
+
+    carpeta_salida = os.path.join(os.path.dirname(__file__), "Vertices")
+    os.makedirs(carpeta_salida, exist_ok=True)
+    archivo = os.path.join(carpeta_salida, "puntos.txt")
+
+    with open(archivo, "w", encoding="utf-8") as file:
+        for idx, (x0, y0, z0) in enumerate(vertices, start=1):
+            linea = f"Vértice {idx}: ({x0}, {y0}, {z0})"
+            print(linea)
+            print(linea, file=file)
+
+    for x0, y0, z0 in vertices:
+        visualizacion(vol, corte_z=z0, corte_y=y0, mostrar=False)
+
+    print(f"Resultados añadidos a {carpeta_salida}")
